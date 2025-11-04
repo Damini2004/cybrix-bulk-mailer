@@ -66,7 +66,7 @@ export async function sendEmailsAction(data: z.infer<typeof sendEmailsActionSche
     const personalizedSubject = subjectTemplate(recipientData);
     
     const mailOptions: nodemailer.SendMailOptions = {
-      from: `Researcher Connect <${process.env.EMAIL_USER}>`,
+      from: `Cybrix <${process.env.EMAIL_USER}>`,
       to: email,
       subject: personalizedSubject,
       html: personalizedMessage,
@@ -151,7 +151,7 @@ export async function sendEmailsAction(data: z.infer<typeof sendEmailsActionSche
       const personalizedSubject = subjectTemplate(recipientData);
       
       const mailOptions: nodemailer.SendMailOptions = {
-        from: `Researcher Connect <${process.env.EMAIL_USER}>`,
+        from: `Cybrix <${process.env.EMAIL_USER}>`,
         to: email,
         subject: personalizedSubject,
         html: personalizedMessage,

@@ -1,2 +1,2 @@
 # Firebase Studio
-Private Bulk/Single Mail Sending Service For Pure Research Insights.
+Private Bulk/Single Mail Sending Service For Cybrix.
