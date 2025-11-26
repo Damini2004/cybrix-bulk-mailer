@@ -8,7 +8,7 @@ export default function Home() {
       <div className="w-full max-w-2xl relative">
         <div className="bg-gradient-to-br from-primary to-accent p-8 rounded-t-3xl text-center">
             <div className="inline-flex items-center justify-center bg-white/20 text-primary-foreground rounded-full w-24 h-24 mb-4 p-2">
-                <Image src="/rclogo.png" alt="Cybrix Logo" width={80} height={80} className="rounded-full" />
+                <Image src="/cybrixlogo.png" alt="Cybrix Logo" width={80} height={80} className="rounded-full" />
             </div>
             <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary-foreground">
                 Cybrix
