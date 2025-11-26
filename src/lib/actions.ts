@@ -21,6 +21,7 @@ const sendEmailsActionSchema = z.object({
     filename: z.string(),
     content: z.string(), // data URI
   }).optional(),
+  sendMode: z.enum(['bulk', 'single', 'bulk-intern']),
 });
 
 
@@ -32,10 +33,21 @@ export async function sendEmailsAction(data: z.infer<typeof sendEmailsActionSche
     return { success: false, message: 'Invalid data provided.' };
   }
   
-  const { subject, recipientsFileContent, singleRecipient, attachment, banner } = validation.data;
-  const defaultPrefix = '<p>Dear Professor {{Lastname}},<br>';
-  const fullMessage = defaultPrefix + validation.data.message;
+  const { subject, recipientsFileContent, singleRecipient, attachment, banner, sendMode } = validation.data;
+  
+  let greetingPrefix: string;
+  switch(sendMode) {
+    case 'bulk-intern':
+      greetingPrefix = '<p>Dear {{Lastname}},<br>';
+      break;
+    case 'single':
+    case 'bulk':
+    default:
+      greetingPrefix = '<p>Dear Professor {{Lastname}},<br>';
+      break;
+  }
 
+  const fullMessage = greetingPrefix + validation.data.message;
 
   if (!process.env.EMAIL_USER || !process.env.EMAIL_APP_PASSWORD) {
     return { success: false, message: 'Email credentials are not configured on the server.' };

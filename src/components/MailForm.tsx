@@ -79,7 +79,7 @@ export default function MailForm() {
   const { toast } = useToast();
   const defaultMessage = '<p></p>';
 
-  const [sendMode, setSendMode] = useState<'bulk' | 'single'>('bulk');
+  const [sendMode, setSendMode] = useState<'bulk' | 'single' | 'bulk-intern'>('bulk');
   const [singleRecipientEmail, setSingleRecipientEmail] = useState('');
   const [singleRecipientLastName, setSingleRecipientLastName] = useState('');
   const [recipientsFile, setRecipientsFile] = useState<File | null>(null);
@@ -302,10 +302,11 @@ export default function MailForm() {
     const result = await sendEmailsAction({
         subject,
         message,
-        recipientsFileContent: sendMode === 'bulk' ? recipientsFileContent : undefined,
+        recipientsFileContent: sendMode === 'bulk' || sendMode === 'bulk-intern' ? recipientsFileContent : undefined,
         singleRecipient,
         attachment: attachmentPayload,
         banner: bannerPayload,
+        sendMode: sendMode,
     });
     
     setIsSending(false);
@@ -332,7 +333,7 @@ export default function MailForm() {
     e.preventDefault();
 
     let isRecipientInfoMissing = false;
-    if (sendMode === 'bulk') {
+    if (sendMode === 'bulk' || sendMode === 'bulk-intern') {
       if (!recipientsFileContent) {
         isRecipientInfoMissing = true;
       }
@@ -473,10 +474,11 @@ export default function MailForm() {
       </CardHeader>
       <form onSubmit={handleSend}>
         <CardContent className="space-y-6">
-          <Tabs value={sendMode} onValueChange={(value) => setSendMode(value as 'bulk' | 'single')} className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+           <Tabs value={sendMode} onValueChange={(value) => setSendMode(value as 'bulk' | 'single' | 'bulk-intern')} className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="bulk"><Users className="mr-2 h-4 w-4" />Bulk Upload</TabsTrigger>
               <TabsTrigger value="single"><User className="mr-2 h-4 w-4" />Single Recipient</TabsTrigger>
+              <TabsTrigger value="bulk-intern"><Users className="mr-2 h-4 w-4" />Bulk Upload (Interns)</TabsTrigger>
             </TabsList>
             <TabsContent value="bulk" className="pt-4">
               <div className="space-y-2">
@@ -498,6 +500,43 @@ export default function MailForm() {
 
                   <Input
                     id="recipients-file"
+                    type="file"
+                    className="hidden"
+                    ref={recipientInputRef}
+                    onChange={handleRecipientFileChange}
+                    accept=".csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                  />
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground flex-1 min-w-0">
+                    {renderFileStatusIndicator()}
+                    {recipientsFile ? (
+                        <span className="truncate">{recipientsFile.name}</span>
+                    ): (
+                        <span>No file selected</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+            <TabsContent value="bulk-intern" className="pt-4">
+              <div className="space-y-2">
+                <Label htmlFor="recipients-file-intern" className="text-base font-semibold tracking-tight">Recipient List (.csv or .xlsx)</Label>
+                <div className="flex items-center gap-4">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button type="button" variant="outline" className="rounded-full" onClick={() => recipientInputRef.current?.click()}>
+                          <Upload className="mr-2 h-4 w-4" />
+                          Upload File
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Tip: Use placeholders like FirstName which match your CSV columns.</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+
+                  <Input
+                    id="recipients-file-intern"
                     type="file"
                     className="hidden"
                     ref={recipientInputRef}
@@ -675,7 +714,3 @@ export default function MailForm() {
     </Card>
   );
 }
-
-    
-    
-    
